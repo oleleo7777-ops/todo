@@ -1,0 +1,2624 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800;900&display=swap');
+
+
+
+
+/* No changes to apply */
+/* appointments.css */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f0f4f8;
+  color: #333;
+  /* Prevent horizontal page scrolling while preserving vertical scroll */
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* -------- Mobile (phone) tuned layout to match the provided design -------- */
+@media (max-width: 420px) {
+  /* center main content and constrain width to a phone-like column */
+  .dashboard { align-items: center; padding: 0; }
+
+  .content-grid {
+    width: 100%;
+    max-width: 420px;
+    margin: 10px auto 80px; /* leave space for bottom CTA */
+    padding: 12px;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    height: auto; /* allow natural height and scrolling */
+  }
+
+  /* make cards full-width inside the narrow column and give generous spacing */
+  .calendar-widget,
+  .time-slots-widget,
+  .doctor-panel,
+  .services-pills,
+  .profile-card,
+  .selected-date-display {
+    box-shadow: 0 12px 32px rgba(2,38,59,0.08);
+    border-radius: 12px;
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #eef6f4;
+    width: 100%;
+  }
+
+  .services-pills { grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* calendar buttons should be larger and evenly spaced */
+  .calendar-dates { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .calendar-dates button { min-width: 0; padding: 10px 0; border-radius: 10px; }
+
+  /* time slot rows become pill-like buttons and stack neatly */
+  .time-slots-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .time-slot-row { padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .ts-time { font-size: 13px; }
+  .ts-badge { width: 100%; text-align: center; }
+
+  /* Make primary CTA prominent and sticky-ish near the bottom of content */
+  .book-btn,
+  .btn-primary,
+  .btn.btn-primary {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 16px;
+    box-shadow: 0 10px 28px rgba(38, 139, 125, 0.18);
+    background: #1f7f7a;
+    color: #ffffff;
+    border: none;
+    display: inline-block;
+  }
+  @media (max-width: 900px) {
+    .profile-slider .slide .form, .profile-slider .slide #medicalSection, .profile-slider .slide .profile-card, #medicalSection .profile-card--wide, #medicalSection .profile-card--narrow {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        box-sizing: border-box;
+        height: auto !important;
+    }
+}
+
+  /* Add breathing room for long forms */
+  .services-pills, .calendar-widget, .time-slots-widget { margin-bottom: 8px; }
+
+  /* compact the top bar and show a clear page title appearance */
+  /* keep top bar visible to show mobile logo and controls */
+  .top-bar { display: flex; }
+
+  /* show hamburger as fixed control */
+  .hamburger-button { display: inline-flex; }
+
+  /* Force desktop/laptop layout (>=1025px): show sidebar and restore header spacing */
+  @media (min-width: 1025px) {
+    /* hide public site's hamburger if present */
+    .nav-hamburger, #siteNavToggle, .hamburger-button { display: none !important; }
+
+    /* ensure sidebar is visible and fixed width on large screens */
+    .sidebar { display: flex !important; flex: 0 0 265px; min-width: 10px; height: 100%; }
+
+    /* top bar/header spacing to match desktop look */
+    .top-bar { padding: 12px 28px; background: transparent; position: sticky; top: 0; z-index: 50; }
+
+    /* make main content sit to the right of sidebar with proper padding */
+    .dashboard { margin-left: 0; }
+    .content-grid { padding: 24px 28px; }
+  }
+  /* ensure sidebar is hidden by default on phone (off-canvas) */
+  .sidebar { display: none; }
+
+  /* Make the whole layout stack and allow natural scrolling instead of internal scroll panes */
+  .container { flex-direction: column; height: auto; overflow: visible; }
+
+  .dashboard { width: 100%; padding: 0; }
+
+  .content-grid {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto 24px;
+    padding: 8px 12px;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    height: auto;
+  }
+
+  /* Make calendar date buttons wrap and be flexible */
+  .calendar-dates {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+    gap: 8px;
+  }
+  .calendar-dates button { padding: 8px 0; min-width: 0; }
+
+  /* Ensure widgets expand to fill available width */
+  .calendar-widget, .time-slots-widget, .services-pills, .doctor-panel, .profile-card, .selected-date-display { width: 100%; box-sizing: border-box; }
+
+  /* Buttons become full-width where appropriate */
+  .services-pills { grid-template-columns: 1fr 1fr; }
+  .service-pill, .book-btn, .btn-primary { width: 100%; box-sizing: border-box; }
+
+  /* Avoid internal scroll areas on small screens */
+  .appointments-table-wrapper, .dashboard-content { overflow: visible; }
+
+  /* adjust profile and consent visuals for stacked mobile view */
+  #profileSection .profile-row { flex-direction: column; gap: 12px; }
+  #profileSection .profile-card { padding: 14px; }
+
+  /* subtle page background like the mock */
+  body { background: linear-gradient(180deg, #f0f6f5 0%, #e9f3f1 100%); }
+}
+
+/* Make time slots area scrollable and constrained on smaller viewports */
+.appointments-page .time-slots-widget {
+  max-height: 60vh; /* keep widget visible but bounded */
+  overflow: hidden;
+}
+.appointments-page .time-slots-list {
+  max-height: calc(60vh - 120px); /* leave space for header/CTA inside widget */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Slightly reduce max height on very small screens */
+@media (max-width: 420px) {
+  .appointments-page .time-slots-widget { max-height: 52vh; }
+  .appointments-page .time-slots-list { max-height: calc(52vh - 100px); }
+}
+
+
+
+.container {
+  display: flex;
+  /* allow content to expand beyond the viewport and let the page scroll
+     instead of forcing internal clipped panes */
+  min-height: 100vh;
+  height: auto;
+  overflow: visible;
+}
+
+.sidebar {
+  height: 100vh;
+  width: 265px;
+  background: #003C43;
+  color: white;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  height: auto;
+}
+
+/* Prevent sidebar from shrinking and compressing content on larger screens */
+.sidebar { flex: 0 0 265px; min-width: 220px; }
+
+.logo-section {
+  display: flex;
+  align-items: center;
+  margin-bottom: 30px;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 40px;
+  height: 40px;
+  background-color: white;
+  border-radius: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 18px;
+  color: #1e5f5f;
+}
+
+.logo-section h2 {
+  font-size: 23px;
+    font-weight: 700;
+    padding: 15px;
+    padding-left: 0px;
+}
+
+/* -------------------------------------------------------------------------
+   Tablet & Desktop fixes
+   Add explicit tablet breakpoints (421–1024px) and ensure desktop rules
+   are applied correctly (previous nested media queries prevented them).
+   These rules improve layout on tablets and small laptops.
+------------------------------------------------------------------------- */
+
+@media (min-width: 421px) and (max-width: 767px) {
+  /* portrait tablets / large phones */
+  .sidebar { display: none; }
+  .container { flex-direction: column; }
+  .dashboard { margin-left: 0; padding: 0; }
+  .content-grid { max-width: 720px; width: 100%; margin: 12px auto; padding: 12px; grid-template-columns: 1fr; gap: 16px; }
+  .calendar-widget, .time-slots-widget, .doctor-panel, .services-pills, .profile-card, .selected-date-display { width: 100%; padding: 14px; box-sizing: border-box; }
+  .service-pill, .book-btn, .btn-primary { width: 100%; }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  /* landscape tablets and small laptops */
+  .sidebar { display: none; }
+  .container { flex-direction: column; }
+  .dashboard { margin-left: 0; padding: 0; }
+  .content-grid { max-width: 980px; width: 100%; margin: 16px auto; padding: 16px; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .calendar-widget, .time-slots-widget, .doctor-panel, .services-pills, .profile-card, .selected-date-display { width: 100%; padding: 16px; box-sizing: border-box; }
+  .time-slots-list { display: flex; flex-direction: column; gap: 10px; }
+}
+
+@media (min-width: 1025px) {
+  /* Desktop and larger: ensure sidebar is visible */
+  .sidebar { display: flex !important; flex: 0 0 265px; min-width: 220px; height: auto; }
+  .top-bar { padding: 12px 28px; background: transparent; position: sticky; top: 0; z-index: 50; }
+  .dashboard { margin-left: 0; }
+  .content-grid { padding: 24px 28px; }
+}
+
+
+.section-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 50px;
+  margin-bottom: 15px;
+}
+
+.account-label {
+  margin-top: auto;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  border-radius: 8px;
+  transition: 0.3s;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.menu-item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.menu-item.active {
+  background-color: rgba(26, 200, 156, 0.3);
+  color: white;
+  font-weight: 700;
+}
+
+.menu-item i {
+  width: 18px;
+}
+
+.logout {
+  margin-top: 16px;
+}
+
+.footer-text {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 24px;
+  text-align: center;
+}
+
+/* ============ DASHBOARD ============ */
+ 
+.dashboard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  /* allow the dashboard content to grow and let the document body handle scrolling */
+  overflow: visible;
+}
+
+/* ---- TOP BAR ---- */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 32px;
+  border-bottom: 1px solid #e0e8f0;
+  background-color: white;
+  /* Keep header visible when content slides or scrolls */
+  position: sticky;
+  top: 0;
+  z-index: 1310;
+}
+
+.top-bar h1 {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+/* Arrow placed at the far right of the top bar (next to welcome/profile) */
+.header-arrow {
+  position: absolute;
+  right: 32px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.header-arrow i {
+  color: #2a7f7f;
+  font-size: 14px;
+}
+
+.profile-pic {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.username {
+  font-weight: 500;
+  font-size: 14px;
+}
+
+/* ---- MAIN CONTENT ---- */
+.content-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding: 24px 32px;
+  overflow: visible; /* allow page scrolling instead of internal panes */
+}
+.center-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  
+}
+
+.info-box {
+  background:  #3da89a;
+  color: white;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(77, 184, 168, 0.2);
+}
+
+.info-box h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.info-box p {
+  font-size: 14px;
+  opacity: 0.95;
+}
+
+.calendar-widget {
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  margin-bottom: 100px;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.month-year {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.prev-btn,
+.next-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background-color: #f0f4f8;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #666;
+  transition: all 0.2s ease;
+}
+
+.prev-btn:hover,
+.next-btn:hover {
+  background-color: #e0e8f0;
+  color: #333;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.weekday {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #999;
+  padding: 8px 0;
+}
+
+.calendar-dates {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+  
+  
+}
+
+.date-cell {
+  color: white;
+  font-size: 14px;        /* smaller number */
+  padding: 6px 12px;      /* horizontal pill shape */
+  border-radius: 20px;    /* oval effect */
+  display: inline-block;
+  text-align: center;
+  min-width: 28px;
+}
+
+.date-cell.empty {
+  background-color: transparent;
+  border: none;
+  cursor: default;
+}
+
+.date-cell.other-month {
+  color: #ccc;
+}
+
+.date-cell.available:not(.selected) {
+ 
+  color: #333;
+}
+
+.date-cell.available:hover {
+  background-color: #e0fffe;
+}
+
+.date-cell.booked {
+  background-color: #fef3f2;
+  border: 1px solid #fcb3b3;
+}
+
+.date-cell.closed {
+  background-color: #f3f4f6;
+  color: #999;
+}
+
+.date-cell.selected {
+  background-color: #2a7f7f;
+  color: white;
+  font-weight: 600;
+}
+
+.calendar-legend {
+  display: flex;
+  gap: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 12px;
+}
+
+/* Medical history list styling (numbered left + right-aligned radios) */
+.medical-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  counter-reset: mh;
+}
+.medical-list li {
+  counter-increment: mh;
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 12px;
+  align-items: start;
+  padding: 23px 0;
+  border-bottom: 1px solid #eef6f4;
+}
+.medical-list li::before {
+  content: counter(mh);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin: 6px 0 0 0;
+  align-self: start;
+  background: #e6fbf8;
+  color: #0b6b63;
+  font-weight: 700;
+  border-radius: 999px;
+}
+.medical-list .question-text { color: #0b3a40; grid-column: 2; }
+.radio-group { grid-column: 3; display: flex; gap: 10px; align-items: center; white-space: nowrap; }
+
+/* Consent card styling to match image: boxed, left checkbox and paragraph, CTA inside card */
+.consent-card {
+  background: #ffffff;
+  border: 1px solid #eef6f4;
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: 0 6px 18px rgba(15,45,42,0.04);
+}
+.consent-card .consent-main,
+.consent-card .consent-terms { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+.consent-card input[type="checkbox"] { width: 18px; height: 18px; margin-top: 4px; }
+.consent-card .consent-note { color: #6b7f7b; font-size: 13px; margin-bottom: 12px; }
+.consent-card .form-row { margin-top: 6px; }
+.consent-card .btn.btn-primary { width: 100%; padding: 10px 14px; border-radius: 8px; background: linear-gradient(180deg,#2a7f7f,#1f7f7a); box-shadow: 0 8px 22px rgba(38,139,125,0.14); border: none; color: #fff; }
+
+/* Slight spacing for labels above inputs */
+.form-row label { display:block; margin-bottom:6px; color:#0b3a40; font-weight:600; }
+
+/* Inputs inside the medical list (items 7 & 8) */
+.medical-list .answer-field { margin-left: 12px; width: 100%; }
+.medical-list .answer-field .form-input {
+    width: 150px;
+    max-width: 680px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #e8fbf7;
+    border: 1px solid #dff3f0;
+    color: #0b3a40;
+}
+.medical-list .answer-field textarea.form-input { min-height: 80px; resize: vertical; }
+
+/* Keep numbering alignment when inputs are large */
+.medical-list li { align-items: flex-start; }
+.medical-list li::before { margin-top: 6px; }
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dot.available {
+  background: #10b981;
+}
+
+.dot.booked {
+  background: #3da89a;
+}
+
+.dot.closed {
+  background: red;
+}
+
+/* ---- RIGHT SECTION: DOCTOR & SLOTS ---- */
+.right-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.doctor-panel {
+  background: linear-gradient(135deg, #4db8a8 0%, #3da89a 100%);
+  color: white;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(77, 184, 168, 0.2);
+}
+
+.doctor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.doctor-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.date-range {
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.doctor-info h4 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.specialty {
+  font-size: 14px;
+  opacity: 0.9;
+  margin-bottom: 12px;
+}
+
+.availability {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.time-slots-widget {
+  background: #fff; padding: 20px; border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(2, 38, 59, 0.06);
+  border: 1px solid #e9f1f3; display: flex; flex-direction: column; gap: 12px;
+}
+.time-slots-list { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; }
+
+.time-slot-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 12px 14px; background: #f8fbfc; border: 1px solid #e7edf2; border-radius: 12px;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+.time-slot-row.available { border-left: 4px solid #10b981; }
+.time-slot-row.unavailable { opacity: 0.55; cursor: not-allowed; }
+.time-slot-row:hover:not(.unavailable) { background: #eefaf8; border-color: #bfe3df; transform: translateY(-1px); }
+
+.ts-time { font-weight: 600; color: #0b3a40; }
+.ts-badge { font-size: 12px; padding: 5px 12px; border-radius: 999px; font-weight: 600; }
+.ts-badge.available { background: #d1fae5; color: #065f46; }
+.ts-badge.selected { background: #1f7f7a; color: #fff; }
+
+.book-btn {
+  padding: 12px 20px; background: #1f7f7a; color: #fff; border: none; border-radius: 10px;
+  font-size: 14px; font-weight: 600; cursor: pointer; transition: transform 0.1s ease, box-shadow 0.2s ease;
+  box-shadow: 0 8px 20px rgba(31, 127, 122, 0.25);
+}
+.book-btn:hover { box-shadow: 0 12px 28px rgba(31, 127, 122, 0.35); }
+.book-btn:active { transform: translateY(1px); }
+
+
+/* ============ SCROLLBAR ============ */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 1024px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .top-bar {
+    padding: 16px;
+  }
+
+  .sidebar {
+    width: 200px;
+    padding: 16px;
+  }
+}
+
+/* Profile-specific two-column layout (override default .content-grid) */
+.content-grid.profile-grid {
+  max-width: 1100px;
+  margin: 24px auto;
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 24px;
+  align-items: start;
+}
+
+/* Medical section sizing (allow inner grid to control columns) */
+#medicalSection {
+  max-width: 1100px; /* match profile-grid */
+  margin: 24px auto;
+  padding: 0;
+}
+
+#medicalSection .profile-card--wide {
+  width: 100%;
+}
+
+#medicalSection .profile-card--narrow {
+  width: 100%;
+}
+
+/* Base profile-card styling for desktop */
+.profile-card {
+  background: #ffffff;
+  border: 1px solid #eef6f4;
+  border-radius: 12px;
+  padding: 22px 20px;
+  box-shadow: 0 8px 20px rgba(15,45,42,0.04);
+  margin: 0;
+}
+
+/* Medical section grid: left list + right consent card */
+#medicalSection.content-grid {
+  display: table-row;
+  gap: 36px;
+  align-items: center;
+  /* make the whole pair look like a single card */
+  background: #ffffff;
+  border: 1px solid #eef6f4;
+  border-radius: 12px;
+  padding: 40px;
+  box-shadow: 0 8px 20px rgba(15,45,42,0.03);
+  /* limit height & enable internal scrolling so the card stays within the viewport */
+  max-height: calc(100vh - 140px);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+#medicalSection .profile-card--wide { background: transparent; border: none; box-shadow: none; padding: 0; }
+#medicalSection .profile-card--narrow { background: transparent; border: none; box-shadow: none; padding: 0; }
+
+/* Ensure the left medical column does not render as a separate card */
+#medicalSection .profile-card.profile-card--wide {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* Make consent card visually match screenshot: inner box with rounded edges */
+.profile-card--narrow .consent-card {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: 0 10px 30px rgba(15,45,42,0.05);
+}
+
+.profile-card--narrow .form-row .btn { width: 100%; }
+
+/* Slider styles for patient profile area */
+.profile-slider {
+  /* make slider fill the available content width */
+  width: 100%;
+  max-width: none;
+  margin: 0 0 24px;
+  overflow: hidden;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.profile-slider .slides {
+  display: flex;
+  transition: transform 420ms cubic-bezier(.22,.9,.35,1);
+  will-change: transform;
+}
+
+.profile-slider .slide {
+  width: 100%;
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  padding: 0 12px;
+  display: flex;
+  justify-content: center; /* center inner card/grid */
+  align-items: flex-start; /* align slide children to top */
+}
+
+/* ensure inner cards keep their local layout */
+.profile-slider .slide .form, .profile-slider .slide #medicalSection {
+  /* smaller by default so page feels compact on load */
+  width: 100%;
+  max-width: 760px; /* default compact width */
+  margin: 0 auto;
+  align-self: flex-start;
+  box-sizing: border-box;
+  height: auto;
+  transition: max-width 320ms cubic-bezier(.22,.9,.35,1);
+}
+
+/* When the parent has .expanded the inner content can grow larger */
+.profile-slider.expanded .slide .form, .profile-slider.expanded .slide #medicalSection {
+  max-width: 1500px;
+}
+
+/* optional helper for a toggle control you can add to HTML */
+.expand-toggle {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: rgba(47,79,79,0.06);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #083737;
+  cursor: pointer;
+  border: 1px solid rgba(0,0,0,0.04);
+}
+
+/* Hide small bottom-centered helper/scroll handle used by some layouts */
+.appointments-page .profile-update-bar,
+.appointments-page .page-handle,
+.appointments-page .expand-toggle {
+  display: none !important;
+}
+
+/* Broad hide for small bottom-centered handles used by some mobile layouts or toolkits */
+.appointments-page [class*="handle"] { display: none !important; }
+.appointments-page [class*="drag"] { display: none !important; }
+.appointments-page [class*="swipe"] { display: none !important; }
+.appointments-page [style*="position: fixed"][style*="bottom"] { display: none !important; }
+.appointments-page [style*="position: absolute"][style*="bottom"] { display: none !important; }
+
+/* Keep second slide visually hidden until slider is activated to avoid duplication */
+.profile-slider .slide:nth-child(2) { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(6px); transition: opacity 260ms ease, transform 260ms ease, visibility 0ms linear 260ms; }
+.profile-slider.is-slid .slide:nth-child(2) { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); transition-delay: 60ms; }
+
+.profile-card.profile-card--narrow {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .doctor-panel{
+    display:none;
+  }
+  .container {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    /* slide-out off-canvas behavior for small screens */
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 10px;
+    padding: 12px 16px;
+    transform: translateX(-100%);
+    transition: transform 260ms cubic-bezier(.22,.9,.35,1);
+    z-index: 1202; /* above overlay */
+    box-shadow: 2px 0 24px rgba(2,38,59,0.12);
+    will-change: transform;
+  }
+
+  .top-bar {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+
+/* Mobile redesign: fully responsive layout for 425px and below */
+@media (max-width: 425px) {
+  /* page-level fixes */
+  html, body { overflow-x: hidden; }
+
+  /* hide sidebar and make dashboard full-width */
+  .sidebar { display: none !important; }
+  .container { flex-direction: column; padding: 0; }
+  .dashboard { width: 100%; }
+
+  /* compact top bar */
+  .top-bar {
+    padding: 12px 10px;
+    position: sticky;
+    top: 0;
+    z-index: 1400;
+  }
+
+  /* single-column content that fills the viewport width */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 12px;
+    max-width: 100%;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+
+  /* widgets/cards become full width with comfortable padding */
+  .calendar-widget,
+  .time-slots-widget,
+  .doctor-panel,
+  .profile-card,
+  .services-pills,
+  .selected-date-display {
+    width: 100%;
+    padding: 14px;
+    margin: 0;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+
+  /* make profile slider and its inner content fit the small screen */
+  .profile-slider { padding: 0 6px 12px; }
+  .profile-slider .slide .form, .profile-slider .slide #medicalSection {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding-left: 6px;
+    padding-right: 6px;
+    margin: 0 auto;
+  }
+
+  /* Mobile card: center and constrain the form to a neat white card */
+  .container { display: flex !important; justify-content: center !important; }
+  .profile-slider .slide .form, .profile-slider .slide #medicalSection {
+    max-width: 360px !important;
+    width: 100% !important;
+    padding: 14px !important;
+    margin: 12px auto !important;
+    background: #ffffff !important;
+    border-radius: 12px !important;
+    box-shadow: 0 12px 30px rgba(2,38,59,0.08) !important;
+  }
+    
+
+
+
+
+    
+
+  /* ---------------------------------------------------------------------------
+     Override global .container modal (from assets/css/style.css) which creates
+     a fixed white box and causes the right-side white column on small screens.
+     These rules intentionally use !important to neutralize that stylesheet for
+     this page so our dashboard layout works as intended.
+     --------------------------------------------------------------------------- */
+  .container {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    display: flex !important;
+  }
+
+  .container.active, .container.show, .container.is-hidden {
+  /* Aggressive overflow and width caps to eliminate right-side white column */
+  *, *::before, *::after {
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+    overflow-wrap: break-word !important;
+  }
+
+  html, body, .container, .dashboard, .content-grid, .profile-slider, .profile-slider .slides {
+    width: 100% !important;
+    max-width: 100vw !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Stack slides vertically so flex doesn't force a horizontal layout */
+  .profile-slider .slides { flex-direction: column !important; }
+  .profile-slider .slide { min-width: 100% !important; width: 100% !important; padding: 0 !important; }
+
+  /* Ensure forms and inputs never overflow */
+  form, .form__container, .form__column, #medicalSection { width: 100% !important; max-width: 100% !important; }
+  input, textarea, select, button { max-width: 100% !important; box-sizing: border-box !important; }
+
+  /* Hide sidebar fully on tiny screens (remove from layout flow) */
+  .sidebar { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; transform: none !important; }
+
+  /* Remove any large shadows/margins that can create extra width */
+  .calendar-widget, .time-slots-widget, .profile-card, .services-pills { margin: 0 !important; box-shadow: none !important; }
+
+  /* Reduce any fixed-size inline styles used inside medicalSection */
+  #medicalSection input, #medicalSection textarea, #medicalSection .form-input { width: 100% !important; }
+
+  /* Header/top-bar must not add horizontal overflow */
+  .top-bar, header { width: 100% !important; padding-left: 8px !important; padding-right: 8px !important; box-sizing: border-box !important; }
+
+    display: flex !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: none !important;
+  }
+
+  /* If there's a modal .container intended elsewhere, hide it specifically
+     inside the header/modal root by targeting the fixed/modal selectors */
+  .container[style], .container.fixed, .container.modal { display: none !important; }
+
+  }
+
+/* ------------------------------------------------------------------
+   Sidebar consolidation overrides
+   These rules override earlier conflicting definitions and ensure the
+   sidebar is fixed on desktop and slides in/out on smaller screens.
+   ------------------------------------------------------------------ */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 265px;
+  background: linear-gradient(135deg, #1a5f5f 0%, #2a8080 100%) !important;
+  color: white;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  z-index: 1400;
+  transform: translateX(0);
+  transition: transform 260ms cubic-bezier(.22,.9,.35,1);
+  box-sizing: border-box;
+}
+
+/* Very compact layout for small phones (<=375px) */
+@media (max-width: 375px) {
+  .profile-slider .slide .form, .profile-slider .slide #medicalSection {
+    max-width: 320px !important;
+    padding: 10px !important;
+    margin: 8px auto !important;
+    border-radius: 10px !important;
+    box-shadow: 0 8px 18px rgba(2,38,59,0.06) !important;
+  }
+
+  /* Reduce spacing and font sizes to fit more fields */
+  .form__title { font-size: 15px !important; }
+  .form__label { font-size: 12px !important; }
+  .form__input, input, select, textarea { padding: 8px !important; font-size: 13px !important; }
+  .form__group { margin-bottom: 8px !important; }
+
+  /* Smaller submit button */
+  .form__button, .btn, .btn-primary, .book-btn { padding: 8px 10px !important; font-size: 14px !important; height: auto !important; }
+
+  /* Compact calendar/time slot cells */
+  .calendar-dates button { padding: 6px 4px !important; font-size: 12px !important; }
+  .time-slot-row { padding: 6px !important; font-size: 13px !important; }
+
+  /* Remove extra vertical gaps */
+  .content-grid { gap: 6px !important; padding: 6px !important; }
+  h1, h2, h3 { margin-bottom: 6px !important; }
+
+  /* Ensure no overflow from larger elements */
+  img, svg { max-width: 100% !important; height: auto !important; }
+}
+
+.dashboard { margin-left: 265px; }
+
+/* Mobile / tablet: make sidebar off-canvas and toggle with .open */
+@media (max-width: 1024px) {
+  .sidebar { transform: translateX(-110%); }
+  .sidebar.open { transform: translateX(0); }
+  .dashboard { margin-left: 0; }
+  .hamburger-button { display: inline-flex !important; }
+  .sidebar-overlay { display: none; }
+  .sidebar-overlay.active { display: block; opacity: 1; }
+  body.sidebar-open { overflow: hidden; }
+}
+
+.sidebar.open { z-index: 1500; }
+
+/* Prevent older rules from forcing unwanted widths */
+.sidebar { min-width: 220px; max-width: 320px; }
+
+
+  /* services: stack icons and text vertically and center them */
+  .services-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .service-pill { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .service-text { font-size: 12px; line-height: 1.35; text-align: center; }
+
+  /* make time slots pills more compact */
+  .time-slots-list { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .time-slot-row { padding: 10px; }
+
+  /* primary CTA for mobile: keep in flow (not fixed) to avoid a persistent bottom bar */
+  .book-btn, .btn-primary {
+    position: relative; /* avoid a persistent fixed bar */
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: calc(100% - 24px);
+    margin: 8px 12px 18px;
+    z-index: auto;
+  }
+
+  /* adjust logo / header sizes so they don't push content */
+  .logo-section h2 { font-size: 18px; padding: 0; }
+  .logo-icon { width: 34px; height: 34px; }
+
+  /* helper expand toggle visible on mobile if used */
+  .expand-toggle { display: inline-flex; }
+
+  /* make form inputs and cards use full width */
+  .form-input, input[type="text"], textarea { width: 100%; box-sizing: border-box; }
+
+  /* ensure no element can exceed the viewport width */
+  
+}
+
+/* Hide global header on very small screens for this page to remove the
+   white vertical band caused by the header's white background */
+@media (max-width: 425px) {
+  header {
+    display: none !important;
+    background: transparent !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* make sure the dashboard top-bar is visible and sits at the top */
+  .top-bar { position: sticky; top: 0; z-index: 1400; }
+}
+
+/* Safety overrides: prevent horizontal overflow and ensure slider fits mobile widths */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden; /* prevent sideways scrolling from other positioned elements */
+}
+
+.container, .dashboard, .content-grid, .profile-slider {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 420px) {
+  .profile-slider .slide .form, .profile-slider .slide #medicalSection {
+    max-width: 100%;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
+/* Additional safeguards for known overflowers */
+html, body {
+  width: 100%;
+  max-width: 100vw; /* ensure body never exceeds viewport width */
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Constrain specific elements found by diagnostics */
+header, nav, .box, .h1-box, section.services, .container-inner, .services-grid {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Ensure images and positioned decorative elements don't force width */
+img, .doc, .logo-icon { max-width: 100%; height: auto; }
+
+/* Override rules that hide the sidebar on very small screens so the
+   JS toggle can display it. Earlier rules set `display: none !important;`.
+   Use a more specific selector to restore visibility when `.open` or
+   when the container has `sidebar-open`. */
+.appointments-page .container.sidebar-open .sidebar,
+.appointments-page .sidebar.open,
+.container.sidebar-open .sidebar,
+.sidebar.open {
+  display: block !important;
+  transform: translateX(0) !important;
+  visibility: visible !important;
+  z-index: 1600 !important;
+}
+
+/* Ensure the overlay becomes visible when active (override other rules) */
+.appointments-page .sidebar-overlay.active,
+.container.sidebar-open .sidebar-overlay.active,
+.sidebar-overlay.active {
+  display: block !important;
+  opacity: 1 !important;
+  z-index: 1300 !important;
+}
+
+/* Show the site header on mobile for the appointments page. Earlier rules
+   hid `header` at small widths; restore it specifically under
+   `.appointments-page` so the top header is visible on phones. */
+@media (max-width: 425px) {
+  .appointments-page header {
+    display: block !important;
+    background: transparent !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1420 !important;
+    padding: 8px 12px !important;
+  }
+}
+
+
+  .calendar-dates {
+    gap: 4px;
+  }
+
+  .date-cell {
+    font-size: 12px;
+    padding: 4px;
+  }
+
+
+/* Sidebar open state + overlay */
+.container.sidebar-open .sidebar,
+.sidebar.open {
+  transform: translateX(0) !important;
+}
+
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.36);
+  z-index: 1200; /* below sidebar */
+  display: none;
+  transition: opacity 200ms ease;
+  opacity: 0;
+  pointer-events: none; /* don't block clicks when not active */
+}
+.sidebar-overlay.active { display: block; opacity: 1; }
+
+/* When overlay is active it should accept pointer events */
+.sidebar-overlay.active { pointer-events: auto; }
+
+/* show the hamburger toggle button only on mobile screens */
+@media (max-width: 480px) {
+  /* Show the sidebar toggle on mobile screens */
+  #sidebarToggle { display: inline-block !important; }
+}
+
+/* Unified hamburger button styling */
+.hamburger-button {
+  display: none; /* controlled by media queries */
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 1305; /* above overlay and sidebar */
+  background: rgba(255,255,255,0.96);
+  border: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(2,38,59,0.08);
+  align-items: center;
+  justify-content: center;
+  color: #0b3a40;
+  font-size: 20px;
+}
+
+/* Strong mobile overrides to ensure profile/slider fill available width */
+@media (max-width: 920px) {
+  /* Make slider and slides stretch to viewport */
+  .profile-slider, .profile-slider .slides, .profile-slider .slide {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Force inner form and medical section to use full width */
+  .profile-slider .slide .form,
+  .profile-slider .slide #medicalSection,
+  .profile-slider .slide .form__container {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    margin: 0 auto !important;
+  }
+
+  /* Remove large side paddings from page containers that can shrink content */
+  .content-grid, .content-area, .container, .dashboard {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  /* Ensure form buttons and inputs expand to full width on phones */
+  .form__button, .form__input, .btn, .btn-primary, .btn-cancel {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Hide any vertical centering that causes narrow column appearance */
+  .profile-slider .slide { justify-content: flex-start !important; }
+}
+
+/* EXTRA: Force full-bleed layout on small phones to remove leftover offsets */
+@media (max-width: 920px) {
+  html, body { width: 100vw; max-width: 100vw; margin: 0 !important; padding: 0 !important; }
+  /* hide the left sidebar entirely to reclaim space */
+  .sidebar { display: none !important; transform: translateX(-110%) !important; visibility: hidden !important; }
+
+  /* ensure dashboard uses full width (remove left margin) */
+  .dashboard { margin-left: 0 !important; padding-left: 0 !important; padding-right: 0 !important; width: 100% !important; }
+
+  /* remove container centering and force full width */
+  .container, .content-grid, .content-area { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 6px !important; box-sizing: border-box !important; }
+
+  /* remove any fixed max-widths on slider inner content */
+  .profile-slider .slide .form, .profile-slider .slide #medicalSection, .profile-slider .slide .form__container {
+    max-width: none !important;
+    width: 100% !important;
+    padding: 0 6px !important;
+    margin: 0 !important;
+  }
+
+  /* ensure settings area fills width */
+  .settings-grid, .settings-card, .account-card { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+
+  /* last-resort: override any centering flex rules */
+  .profile-slider .slides, .profile-slider .slide { justify-content: flex-start !important; align-items: flex-start !important; }
+}
+
+/* Tablet adjustments (<=1024px) and stronger tablet->mobile rules (<=768px) */
+@media (max-width: 1024px) {
+  /* Hide sidebar on tablet to give more room */
+  .sidebar { display: none !important; }
+  .dashboard { margin-left: 0 !important; }
+
+  /* Make profile grid and slider content full width */
+  .content-grid.profile-grid, #medicalSection.content-grid { grid-template-columns: 1fr !important; padding: 8px !important; max-width: 100% !important; }
+  .profile-slider, .profile-slider .slides, .profile-slider .slide, .profile-slider .slide .form, .profile-slider .slide #medicalSection {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 8px !important;
+  }
+
+  .form__container, .form__column { width: 100% !important; display: block !important; }
+  .form__button { width: 100% !important; }
+}
+
+@media (max-width: 768px) {
+  /* further reduce paddings and make elements full-bleed */
+  .content-grid, .content-area, .container { padding-left: 6px !important; padding-right: 6px !important; }
+  .form { padding: 6px !important; }
+  .form__group { margin-bottom: 12px !important; }
+  .profile-card, .profile-card--narrow, .profile-card--wide, .account-card { padding: 12px !important; margin: 0 !important; }
+
+  /* ensure inputs are easy to tap on smaller screens */
+  .form__input { padding: 12px !important; font-size: 15px !important; }
+}
+
+
+
+@media (max-width: 480px) {
+  .hamburger-button { width: 40px; height: 40px; top: 8px; left: 8px; font-size: 18px; }
+}
+
+/* Compact mode for very small phones: reduce paddings, fonts, and input heights
+   to fit more form fields visible without excessive scrolling. */
+@media (max-width: 420px) {
+  /* reduce general typography scale */
+  body, .dashboard, .content-grid { font-size: 14px; }
+
+  /* tighten top-bar */
+  .top-bar { padding: 8px 10px; }
+  .top-bar h1 { font-size: 18px; }
+
+  /* compact logo */
+  .logo-section h2 { font-size: 16px; padding: 0; }
+
+  /* make profile slider inner content slimmer */
+  .profile-slider .slide { padding: 0 6px; }
+  .profile-slider .slide .form, .profile-slider .slide #medicalSection { padding-left: 4px !important; padding-right: 4px !important; }
+
+  /* reduce form spacing */
+  .form__group { margin-bottom: 8px !important; }
+  .form__title { font-size: 16px !important; margin-bottom: 6px !important; }
+  .form__label { font-size: 13px !important; margin-bottom: 4px !important; display: block; }
+
+  /* smaller inputs and buttons */
+  .form__input, input[type="text"], input[type="email"], input[type="number"], textarea, select {
+    padding: 8px !important;
+    font-size: 14px !important;
+    line-height: 1.2 !important;
+  }
+  .form__button, .btn, .btn-primary, .book-btn { padding: 10px !important; font-size: 14px !important; }
+
+  /* shrink calendar/date cells */
+  .calendar-dates button { padding: 6px 0 !important; font-size: 12px !important; }
+  .weekday { font-size: 11px; }
+
+  /* more compact time slots */
+  .time-slots-list { gap: 6px; }
+  .time-slot-row { padding: 8px; font-size: 13px; }
+
+  /* reduce card paddings */
+  .calendar-widget, .time-slots-widget, .doctor-panel, .profile-card, .selected-date-display, .services-pills {
+    padding: 10px !important;
+  }
+
+  /* reduce margins that create long pages */
+  .content-grid { gap: 8px; padding: 8px; }
+  .container { padding: 0; }
+
+  /* ensure maximum vertical space: smaller headings */
+  h1, h2, h3, h4 { margin: 0 0 6px 0; }
+
+  /* reduce preview modal size */
+  .preview-content { padding: 10px; }
+
+  /* make footer buttons small */
+  .button-group { gap: 8px; }
+}
+
+/* Responsive sidebar width adjustments */
+@media (max-width: 1024px) {
+  .sidebar { width: min(78vw, 340px); }
+}
+@media (max-width: 480px) {
+  .sidebar { width: min(88vw, 320px); }
+}
+
+/* When sidebar open, prevent body scroll */
+.container.sidebar-open, body.sidebar-open { overflow: hidden; }
+
+/* close button inserted into sidebar on mobile */
+.sidebar .close-sidebar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: transparent;
+  border: none;
+  color: #0b3a40;
+  font-size: 28px;
+  line-height: 1;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- lightweight sidebar structure utilities (from attachment) --- */
+:root { --list-gap: 0.5rem; --brad-inner: 8px; }
+.sidebar_wrapper,
+.sidebar {
+  display: flex;
+  flex-flow: column;
+  gap: var(--list-gap);
+}
+
+.sidebar_list,
+.menu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-flow: column;
+  gap: 0.125rem;
+  overflow: hidden;
+}
+
+
+
+/* If other global .container rules set a constrained width, prefer our centered layout */
+.profile.container .profile-card { margin-left: 0 !important; margin-right: 0 !important; }
+
+@media (min-width: 1100px) {
+  /* slightly increase padding on wide screens to mimic screenshot spacing */
+  .profile-card { padding: 26px 30px !important; }
+}
+
+
+.sidebar_item,
+.menu-item {
+  display: block;
+  border-radius: var(--brad-inner);
+}
+
+.item-heading,
+.logo-section {
+  display: flex;
+  align-items: end;
+}
+
+/* small visual polish for mapped items */
+.menu-item { padding: 20px 14px; }
+.menu-item i { width: 20px; }
+
+
+.section {
+  display: none;
+}
+.section.active {
+  display: flex;
+}
+
+/* Reason chips */
+#service-id { margin-bottom: 8px; font-size: 22px; color: #0b3a40; margin-top: 10px; }
+#p-id { margin-bottom: 12px; color: #6b7a80; }
+
+.services-pills {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 12px 0 20px 0;
+}
+.service-pill {
+  background: #ffffff; border: 1px solid #e6eef0; color: #165c5c; padding: 12px 14px; border-radius: 12px; font-weight: 500;
+  cursor: pointer; box-shadow: 0 2px 8px rgba(2,38,59,0.06);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  position: relative;
+  z-index: 1301;
+}
+.service-pill:hover { background: #f3fbfa; border-color: #bfe3df; transform: translateY(-1px); }
+.service-pill.selected { background: #1f7f7a; color: #fff; border-color: #1f7f7a; }
+
+.other-field { margin-top: 8px; margin-bottom: 16px; }
+.other-field input#otherService {
+  width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #e6eef0; background: #fff; color: #0f2f39; font-size: 14px;
+  box-shadow: 0 2px 6px rgba(2,38,59,0.05);
+}
+
+
+.form{
+  background:#ffffff;
+  padding: 50px;
+  border:1px solid #e9f1f3;
+  border-radius:10px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.05);
+  margin: 100px 0; /* full-width horizontally, keep vertical spacing */
+}
+
+.form__container{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+
+
+.form__column{
+  box-sizing: border-box;
+  display: inline-grid;
+  gap:20px;
+}
+
+@media (max-width: 820px) {
+  .form__container { grid-template-columns: 1fr; gap: 18px; }
+}
+.form__title{
+color:#1f5b4f;
+font-size:22px;
+margin-bottom:10px;
+}
+
+.form__group{
+display:flex;
+flex-direction:column;
+gap:6px;
+}
+
+.form__label{
+font-size:14px;
+color:#333;
+}
+
+.form__input{
+padding:12px;
+border:1px solid #cfe3dc;
+border-radius:6px;
+outline:none;
+background:#f7fbfa;
+}
+
+.form__input:focus{
+border-color:#6f9f95;
+}
+
+.form__button{
+margin-top:10px;
+padding:12px;
+border:none;
+border-radius:6px;
+background:#6f9f95;
+color:white;
+font-size:16px;
+cursor:pointer;
+width:180px;
+}
+
+/* --- Profile form / slider: define two-column layout and ensure it collapses on small screens --- */
+.form__container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ensure columns behave nicely on smaller viewports */
+@media (max-width: 920px) {
+  .form__container { grid-template-columns: 1fr; gap: 16px; }
+  .form__button { width: 100%; }
+  .profile-card.profile-card--wide, .profile-card.profile-card--narrow { width: 100%; }
+  .content-grid.profile-grid { grid-template-columns: 1fr; padding: 12px; margin: 12px auto; }
+  #medicalSection.content-grid { display: grid; grid-template-columns: 1fr; padding: 12px; }
+}
+
+/* --- Settings grid small-screen tweaks --- */
+@media (max-width: 1024px) {
+  .settings-grid { grid-template-columns: 1fr; gap: 18px; }
+  .settings-card, .account-card { width: 100%; padding: 18px; }
+  .settings-card { border-radius: 18px; }
+  .settings-menu a { padding: 12px 14px; }
+}
+
+/* extra safety to prevent horizontal overflow from large fixed widths */
+.settings-grid, .profile-slider, .form, .form__container, .account-card, .settings-card { max-width: 100%; box-sizing: border-box; }
+
+
+/* Preview modal styles */
+.preview-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(10,20,18,0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+  padding: 24px;
+  pointer-events: none; /* default: don't intercept clicks when hidden */
+}
+.preview-content {
+  background: #fff;
+  border-radius: 10px;
+  width: 100%;
+  max-width: 980px;
+  padding: 18px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+}
+.preview-modal[style*="display:flex"] { pointer-events: auto; }
+.preview-close {
+  position: absolute;
+  right: 28px;
+  top: 22px;
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  color: #6b7f7b;
+  cursor: pointer;
+}
+.preview-body .profile-card { margin-bottom: 12px; }
+
+/* Additional responsive fixes to prevent compression/inner scroll on small screens */
+@media (max-width: 900px) {
+  /* Make any very wide inner forms/cards fluid */
+  .profile-slider .slide .form,
+  .profile-slider .slide #medicalSection,
+  .profile-slider .slide .profile-card,
+  #medicalSection .profile-card--wide,
+  #medicalSection .profile-card--narrow {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box;
+    height: auto !important;
+  }
+
+  /* disable internal scrolling for medical section on small devices */
+  #medicalSection.content-grid {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* reduce form vertical margins so content stacks naturally */
+  .form { margin: 24px 0 !important; padding: 20px !important; }
+
+  /* ensure time slots don't overflow */
+  .time-slots-list { max-height: none !important; overflow: visible !important; }
+
+  /* global container behavior */
+  .container { height: auto !important; overflow: visible !important; }
+  body, html { height: auto !important; }
+}
+
+  /* Additional breakpoints for 425px and 375px to improve fit */
+  @media (max-width: 425px) {
+    /* increase base font-size for better readability on small phones */
+    html, body { font-size: 16px; }
+    .top-bar { padding: 12px 14px; }
+    .top-bar h1 { font-size: 20px; }
+    .logo-img { width: 34px; height: 34px; }
+    .logo-img-mobile { width: 24px; height: 24px; }
+    .content-grid { padding: 10px 12px; gap: 10px; }
+    .service-pill { padding: 10px 12px; font-size: 14px; }
+    .calendar-dates { grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 6px; }
+    .date-cell { font-size: 12px; padding: 6px 8px; }
+    .calendar-widget { padding: 16px; }
+    .time-slot-row { padding: 10px 12px; }
+  }
+
+  @media (max-width: 375px) {
+    /* slightly larger than before to avoid tiny text on narrow devices */
+    html, body { font-size: 15px; }
+    .top-bar { padding: 8px 10px; }
+    .top-bar h1 { font-size: 16px; }
+    .logo-img { width: 30px; height: 30px; }
+    .logo-img-mobile { width: 20px; height: 20px; }
+    .content-grid { padding: 8px 8px; gap: 8px; }
+    .service-pill { padding: 8px 10px; font-size: 12px; }
+    .calendar-dates { grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 6px; }
+    .date-cell { font-size: 11px; padding: 6px 6px; }
+    .calendar-widget { padding: 12px; margin-bottom: 48px; }
+    .time-slot-row { padding: 8px 10px; font-size: 12px; }
+    .book-btn, .btn-primary { padding: 8px 10px; font-size: 13px; }
+  }
+
+  /* Make layout at <=1024px allow vertical scrolling for long pages */
+  @media (max-width: 1024px) {
+    .dashboard { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .content-grid { max-width: 100%; }
+  }
+
+/* Compact rules for very small screens (phone portrait 320px - 360px) */
+@media (max-width: 360px) {
+  /* keep compact but readable */
+  html, body { font-size: 15px; }
+
+  /* Header */
+  .top-bar { padding: 10px 12px; }
+  .top-bar h1 { font-size: 18px; }
+  .user-profile h1, .user-profile h2 { font-size: 14px; }
+  .logo-img-mobile { width: 22px; height: 22px; }
+
+  /* Content spacing */
+  .content-grid { padding: 8px 10px; gap: 10px; }
+  .calendar-widget { padding: 14px; margin-bottom: 60px; }
+  .calendar-header { margin-bottom: 12px; }
+
+  /* Service pills */
+  .services-pills { gap: 8px; }
+  .service-pill { padding: 8px 10px; font-size: 13px; border-radius: 10px; }
+
+  /* Calendar grid and dates */
+  .calendar-dates { grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 6px; }
+  .date-cell { font-size: 12px; padding: 6px 8px; border-radius: 12px; }
+
+  /* Time slots */
+  .time-slots-list { gap: 6px; }
+  .time-slot-row { padding: 8px 10px; font-size: 13px; }
+
+  /* Buttons */
+  .book-btn, .btn-primary { padding: 10px 12px; font-size: 14px; border-radius: 8px; }
+
+  /* Reduce large form paddings/margins */
+  .form { margin: 18px 0; padding: 14px; }
+  .preview-content { padding: 12px; max-width: 420px; }
+
+  /* Ensure profile/medical sections expand and do not force internal scrolls */
+  #medicalSection.content-grid { max-height: none !important; overflow: visible !important; padding: 12px !important; }
+
+  /* Overall container tweaks */
+  .container { height: auto !important; overflow: visible !important; }
+  body, html { height: auto !important; }
+}
+
+/* Ensure a compact centered card layout on small phones (match screenshot) */
+@media (max-width: 425px) {
+  body { background: linear-gradient(180deg, #f0f6f5 0%, #eef6f4 100%); }
+  .dashboard { align-items: center; }
+  .container { display: block; height: auto; }
+  .content-grid {
+    max-width: 360px;
+    width: 100%;
+    margin: 10px auto 24px;
+    padding: 12px;
+    box-sizing: border-box;
+    grid-template-columns: 1fr;
+  }
+  .calendar-widget, .services-pills, .profile-card {
+    width: 100%;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(2,38,59,0.06);
+    padding: 14px;
+    background: #ffffff;
+  }
+  .services-title { text-align: center; }
+  .services-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+}
+
+/* Additional tweaks: reduce paddings and widths slightly to prevent mobile overflow */
+@media (max-width: 425px) {
+  .appointments-page .container { padding: 0 !important; margin: 0 !important; width: 100% !important; }
+  .appointments-page .dashboard { max-width: 380px; width: 100%; margin: 0 auto; }
+  .appointments-page .content-grid { max-width: 360px; padding: 8px !important; gap: 10px !important; }
+  .appointments-page .calendar-widget,
+  .appointments-page .time-slots-widget,
+  .appointments-page .profile-card { padding: 12px !important; }
+  .appointments-page .top-bar { padding: 8px 10px !important; }
+  .appointments-page .top-bar h1 { font-size: 18px !important; }
+  .appointments-page .sidebar { display: none !important; }
+  html, body { overflow-x: hidden !important; }
+}
+
+@media (max-width: 375px) {
+  .content-grid { max-width: 340px; padding: 10px; }
+  .calendar-widget, .services-pills { padding: 12px; }
+  .services-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+}
+
+/* Fix excessive right-side whitespace by constraining root layout on small screens */
+@media (max-width: 425px) {
+  html, body { overflow-x: hidden; }
+  .container, .dashboard, .content-grid { margin-left: auto !important; margin-right: auto !important; }
+  .dashboard { max-width: 380px; width: 100%; }
+  .content-grid { max-width: 360px; }
+  /* ensure header brand doesn't push content */
+  header { padding-left: 12px; padding-right: 12px; }
+  .brand { margin-left: 0; }
+}
+
+/* ---------------------------------------------------------------------------
+   Hydrated-safe overrides
+   The `hydrated` class is added by some web component toolchains and itself
+   doesn't create layout, but other stylesheets might target it. Force
+   transparent backgrounds so the dashboard fills the viewport.
+   --------------------------------------------------------------------------- */
+html.hydrated, body.hydrated, html.hydrated body, body.hydrated html {
+  background: transparent !important;
+  max-width: 100vw !important;
+  overflow-x: hidden !important;
+}
+
+/* ensure header from other global styles doesn't force a white band */
+header, .navigation, .logo, .logo-img {
+
+  color: inherit !important;
+}
+
+/* Ensure appointments page time-slots remain scrollable even when
+   broader responsive rules disable internal scrolling elsewhere. */
+.appointments-page .time-slots-widget {
+  max-height: 54vh !important;
+  overflow: hidden !important;
+}
+.appointments-page .time-slots-list {
+  max-height: calc(54vh - 100px) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+@media (max-width: 420px) {
+  .appointments-page .time-slots-widget { max-height: 48vh !important; }
+  .appointments-page .time-slots-list { max-height: calc(48vh - 90px) !important; }
+}
+
+/* Settings Page Styling */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background-color: #f5f5f5;
+  color: #333;
+}
+
+.settings-container {
+ 
+  height: 100vh;
+}
+
+/* Sidebar Navigation */
+.sidebar {
+  width: 280px;
+  background: linear-gradient(135deg, #1a5f5f 0%, #2a8080 100%);
+  color: white;
+  padding: 40px 20px;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  overflow-y: auto;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 40px;
+  padding: 10px;
+}
+
+.sidebar-icon {
+  width: 40px;
+  height: 40px;
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.sidebar-section {
+  margin-bottom: 30px;
+}
+
+.sidebar-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 15px;
+  letter-spacing: 0.5px;
+}
+
+.sidebar-menu {
+  list-style: none;
+}
+
+.sidebar-menu li {
+  margin-bottom: 12px;
+}
+
+.sidebar-menu a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  font-size: 15px;
+}
+
+.sidebar-menu a:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.sidebar-menu a.active {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: white;
+  font-weight: 500;
+}
+
+.sidebar-menu .icon {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Main Content Area */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: #f9fafb;
+}
+
+/* Header */
+.settings-header {
+  background: white;
+  padding: 20px 40px;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.header-date {
+  font-size: 14px;
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+.header-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 0;
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  cursor: pointer;
+}
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.user-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.dropdown-toggle {
+  color: #9ca3af;
+  font-size: 18px;
+}
+
+/* Content Area */
+.content-area {
+  flex: 1;
+  padding: 0 40px 40px 40px;
+  overflow-y: auto;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 30px;
+  margin-top: 40px;
+
+}
+
+/* Settings Card - Left Column */
+.settings-card {
+  background: white;
+  border-radius: 29px;
+  padding: 30px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 15px;
+}
+
+.card-subtitle {
+  font-size: 14px;
+  color: #9ca3af;
+  margin-bottom: 25px;
+}
+
+.settings-menu {
+  list-style: none;
+}
+
+.settings-menu li {
+  margin-bottom: 0;
+}
+
+.settings-menu a {
+  display: block;
+  padding: 14px 16px;
+  color: #6b7280;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.settings-menu a:hover {
+  background-color: #f3f4f6;
+  color: #1f2937;
+}
+
+.settings-menu a.active {
+  background-color: #14b8a6;
+  color: white;
+}
+
+/* Settings Card - Right Column */
+.account-card {
+  background: white;
+  border-radius: 12px;
+  padding: 30px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Constrain right-column panels (settings/account/profile) so they don't become extremely tall
+   and allow internal scrolling when content exceeds viewport height. */
+.settings-grid .account-card,
+#profileDetails.account-card {
+  max-height: 800px;
+  overflow-y: auto;
+}
+
+.form-group {
+  margin-bottom: 25px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 8px;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #6b7280;
+  background-color: #f9fafb;
+  transition: all 0.3s ease;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #14b8a6;
+  background-color: white;
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.form-row .form-group {
+  margin-bottom: 0;
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  width: 100%;
+}
+
+.change-password-link {
+  position: absolute;
+  right: 12px;
+  top: 35px;
+  color: #14b8a6;
+  font-size: 13px;
+  text-decoration: none;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.change-password-link:hover {
+  color: #0d9488;
+}
+
+/* Buttons */
+.button-group {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 30px;
+}
+
+.btn {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-block;
+}
+
+button#editPatientInfoBtn {
+    margin-bottom: 30px;
+}
+
+.btn-cancel {
+  background-color: transparent;
+  color: #9ca3af;
+  border: 1px solid #e5e7eb;
+}
+
+.btn-cancel:hover {
+  background-color: #f3f4f6;
+  color: #6b7280;
+}
+
+.btn-primary {
+  background-color: #14b8a6;
+  color: white;
+  box-shadow: 0 4px 6px rgba(20, 184, 166, 0.2);
+}
+
+.btn-primary:hover {
+  background-color: #0d9488;
+  box-shadow: 0 6px 12px rgba(20, 184, 166, 0.3);
+  transform: translateY(-2px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .settings-container {
+    flex-direction: column;
+  
+
+  .sidebar {
+    width: 10px;
+    padding: 20px;
+    max-height: 100%;
+    border-bottom: 1px solid #e5e7eb;
+    display: none;
+  }
+}
+  .settings-header {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+    padding: 20px;
+  }
+
+  .content-area {
+    padding: 20px;
+  }
+
+  .settings-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .settings-card,
+  .account-card {
+    padding: 20px;
+  }
+
+  .card-title {
+    font-size: 16px;
+  }
+
+  .button-group {
+    flex-direction: column-reverse;
+  }
+
+  .btn {
+    width: 100%;
+  }
+}
+
+/* Utility Classes */
+.hidden {
+  display: none;
+}
+
+.text-muted {
+  color: #9ca3af;
+}
+
+
+/* PROFILE */
+
+.profile {
+    background-color: var(--color-white);
+    padding: 2rem;
+    margin-top: 2rem;
+    border-radius: var(--radius);
+    border: 1px solid rgba(0, 0, 0, 0.09);;
+   min-height: 10vh;
+   display: block;
+}
+.profile__flex {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.profile__title {
+    font-size: 0.875rem;
+    color: var(--color-muted);
+    margin-bottom: 20px;
+}
+.profile__left {
+    line-height: 0.5;
+}
+.profile__name {
+    font-size: 2rem;
+    font-weight: 600;
+}
+.profile__edit {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    border: none;
+    padding: 0.7rem 1rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    font-size: 0.8rem;
+}
+.profile__edit i {
+    font-size: 1rem;
+    margin-right: 0.3rem;
+}
+
+/* DETAILS */
+.details {
+    background-color: var(--color-white);
+    padding: 2rem;
+    border-radius: var(--radius);
+    margin-top: 2rem;
+    border: 1px solid rgba(0, 0, 0, 0.09);;
+     min-height: 10vh;
+     display: block;
+}
+.details__patient {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    
+}
+.details__text {
+    display: flex;
+    flex-direction: column;
+}
+.details__title {
+    font-weight: 600;
+    font-size: 1.2rem;
+    margin: 0;
+}
+.details__subtitle {
+    font-size: 0.9rem;
+    color: var(--color-muted);
+    margin: 0;
+}
+.details__patient span {
+    background-color: rgba(0, 0, 0, 0.09);
+    padding: 0.5rem 0.7rem;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    color: var(--color-primary);
+}
+.details__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem 5rem;
+}
+.details__info {
+    padding: 1rem 1rem 1rem 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.09);
+}
+.details__info-title {
+    font-size: 0.9rem;
+    font-weight: 400;
+    margin-top: 1rem;
+    color: var(--color-muted);
+    margin-bottom: 0;
+}
+.details__info input {
+    margin-top: 0;
+    border: none;
+    appearance: none; 
+    -webkit-appearance: none;
+    outline: none;
+    padding: 0;
+    font-size: 1rem;
+    font-weight: 500;
+    font: inherit;
+    width: 100%;
+}
+
+/* HISTORY */
+.history {
+    background-color: var(--color-white);
+    padding: 2rem;
+    border-radius: var(--radius);
+    margin-top: 2rem;
+    border: 1px solid rgba(0, 0, 0, 0.09);;
+     min-height: 10vh;
+     display: block;
+}
+.history__patient {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.history__text {
+    display: flex;
+    flex-direction: column;
+}
+.history__title {
+    font-weight: 600;
+    font-size: 1.2rem;
+    margin: 0;
+}
+
+/* Hide patient details + history sections by default (force) */
+
+
+.history__subtitle {
+    font-size: 0.9rem;
+    color: var(--color-muted);
+    margin: 0;
+}
+.history__patient span {
+    background-color: rgba(0, 0, 0, 0.09);
+    padding: 0.5rem 0.7rem;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    color: var(--color-primary);
+}
+.history__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem 5rem;
+}
+.history__info {
+    padding: 1rem 1rem 1rem 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.09);
+}
+.history__info-title {
+    font-size: 0.9rem;
+    font-weight: 400;
+    margin-top: 1rem;
+    color: var(--color-muted);
+    margin-bottom: 0;
+}
+.history__info input {
+    margin-top: 0;
+    border: none;
+    appearance: none; 
+    -webkit-appearance: none;
+    outline: none;
+    padding: 0;
+    font-size: 1rem;
+    font-weight: 500;
+    font: inherit;
+    width: 100%;
+}
+
+
+* Section utilities */
+.section { padding: 6rem 0; }
+.section--light { background: var(--color-light); }
+.section__title { font-size: 2.5rem; text-align: center; margin-bottom: 1rem; }
+.section__subtitle { text-align: center; color: var(--color-muted); max-width: 700px; margin: 0 auto 3rem; }
+ul, ol { list-style: none; }
+a { text-decoration: none; color: inherit; }
+img { max-width: 100%; height: auto; display: block; }
+table { border-collapse: collapse; border-spacing: 0; }
+:root {
+  --color-primary: #135D66;
+  --color-accent: #003C43;
+  --color-dark: #0f1724;
+  --color-light: #f8fafc;
+  --color-muted: #64748b;
+  --color-white: #ffffff;
+
+  --max-width: 1200px;
+  --radius: 0.8rem;
+  --transition: 0.3s ease;
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 2rem;
+}
+
+/* Strong compact overrides for mobile forms (ensure they override earlier defaults) */
+@media (max-width: 420px) {
+  .form {
+    padding: 12px !important;
+    margin: 12px 0 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 6px 16px rgba(2,38,59,0.06) !important;
+  }
+
+  .form__container {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .form__column { gap: 8px !important; }
+
+  .form__title { font-size: 18px !important; margin-bottom: 6px !important; }
+  .form__label { font-size: 12px !important; }
+
+  .form__input, input[type="text"], input[type="email"], input[type="number"], textarea, select {
+    padding: 8px !important;
+    font-size: 13px !important;
+  }
+
+  .form__button, .btn, .btn-primary, .book-btn {
+    padding: 8px 10px !important;
+    font-size: 14px !important;
+    width: 100% !important;
+    border-radius: 8px !important;
+  }
+
+  /* Reduce any large vertical margins inside profile/medical sections */
+  .profile-slider { margin: 6px 0 12px !important; }
+  .profile-card, .profile-card--wide, .profile-card--narrow { padding: 8px !important; margin: 6px 0 !important; }
+}
+
+a, abbr, acronym, address, applet, article, aside, big, blockquote, body, caption, cite, code,
+a, abbr, acronym, address, applet, article, aside, big, blockquote, body, caption, cite, code,
+dd, del, dfn, div, dl, dt, em, fieldset, font, form, h1, h2, h3, h4, h5, h6, html, iframe,
+img, ins, kbd, label, legend, li, object, ol, p, pre, q, s, samp, section, small, span, strike,
+strong, sub, sup, table, tbody, td, tfoot, th, thead, tr, tt, ul, var {
+  border: 0;
+  font: inherit;
+  vertical-align: baseline;
+}
+ 

@@ -1,0 +1,224 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800;900&display=swap');
+
+/* ==========================
+VARIABLES & RESET
+Design tokens and base resets for the project
+========================== */
+:root {
+  --color-primary: #135D66;
+  --color-accent: #003C43;
+  --color-secondary: #026c66;
+  --color-secondary-light: #e3fef7;
+  --color-teal: #3da89a;
+  --color-teal-dark: #2a8080;
+  --color-teal-light: #e9f1f3;
+  --color-dark: #0f1724;
+  --color-dark-text: #0b3a40;
+  --color-light: #f8fafc;
+  --color-light-bg: #fafbfc;
+  --color-light-border: #eef2f5;
+  --color-muted: #64748b;
+  --color-muted-text: #7b8a8e;
+  --color-gray-text: #5a6c72;
+  --color-white: #ffffff;
+  --color-success: #10b981;
+  --color-success-light: #d1fae5;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-info: #3b82f6;
+
+  --max-width: 1200px;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --transition: 0.3s ease;
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 2rem;
+  --spacing-xl: 3rem;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --shadow-card: 0 8px 16px rgba(2, 38, 59, 0.08);
+  --shadow-header: 0 18px 35px rgba(2, 38, 59, 0.18);
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  vertical-align: baseline;
+  box-sizing: border-box;
+}
+
+/* Reset lists */
+ul,
+ol {
+  list-style: none;
+}
+
+/* Reset links */
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Reset images */
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Reset tables */
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+/* ==========================
+BASE STYLES & UTILITIES
+Typography, globals, and common helpers
+========================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  background: var(--color-light);
+  color: var(--color-dark);
+  line-height: 1.6;
+}
+
+/* Container utilities */
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--spacing-md);
+}
+
+.container--sm {
+  max-width: 640px;
+}
+
+.container--md {
+  max-width: 768px;
+}
+
+.container--lg {
+  max-width: 1024px;
+}
+
+.container--xl {
+  max-width: 1280px;
+}
+
+/* Section utilities */
+.section {
+  padding: 6rem 0;
+}
+
+.section--light {
+  background: var(--color-light);
+}
+
+.section--dark {
+  background: var(--color-dark);
+  color: var(--color-white);
+}
+
+.section__title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 1rem;
+  color: var(--color-accent);
+}
+
+.section__subtitle {
+  text-align: center;
+  color: var(--color-muted);
+  max-width: 700px;
+  margin: 0 auto 3rem;
+}
+
+/* Button utilities */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  border: none;
+  text-decoration: none;
+  font-size: 1rem;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn--primary {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.btn--primary:hover {
+  background: var(--color-accent);
+}
+
+.btn--accent {
+  background: var(--color-accent);
+  color: var(--color-white);
+}
+
+.btn--accent:hover {
+  background: var(--color-primary);
+}
+
+.btn--outline {
+  background: transparent;
+  border: 2px solid var(--color-primary);
+  color: var(--color-primary);
+}
+
+.btn--outline:hover {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+/* Typography utilities */
+.h1 { font-size: 3rem; font-weight: 900; }
+.h2 { font-size: 2.25rem; font-weight: 800; }
+.h3 { font-size: 1.875rem; font-weight: 700; }
+.h4 { font-size: 1.5rem; font-weight: 700; }
+.h5 { font-size: 1.25rem; font-weight: 600; }
+.h6 { font-size: 1rem; font-weight: 600; }
+
+.text-small { font-size: 0.875rem; }
+.text-muted { color: var(--color-muted); }
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+
+/* Spacing utilities */
+.mt { margin-top: var(--spacing-md); }
+.mb { margin-bottom: var(--spacing-md); }
+.mx { margin-left: auto; margin-right: auto; }
+.p { padding: var(--spacing-md); }
+
+/* Display utilities */
+.d-flex { display: flex; }
+.d-grid { display: grid; }
+.align-center { align-items: center; }
+.justify-center { justify-content: center; }
